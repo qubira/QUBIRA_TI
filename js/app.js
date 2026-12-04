@@ -11,6 +11,7 @@ import { render as renderDocuments }   from './pages/documents.js';
 import { render as renderWhatsApp }    from './pages/whatsapp.js';
 import { render as renderEmails }      from './pages/emails.js';
 import { render as renderCalendario }  from './pages/calendario.js';
+import { render as renderPendientes }  from './pages/pendientes.js';
 import { render as renderAuditoria }   from './pages/auditoria.js';
 import { render as renderHerramientas } from './pages/herramientas.js';
 import { render as renderInfoTecnico }  from './pages/info-tecnico.js?v=35';
@@ -59,6 +60,7 @@ function canViewAudit(user) {
 const NAV = [
   { grupo: 'General', path: '/',           iconName: 'dashboard',     label: 'Dashboard',            exact: true },
   { grupo: 'General', path: '/calendario', iconName: 'calendar_month', label: 'Calendario' },
+  { grupo: 'General', path: '/pendientes', iconName: 'inbox',          label: 'Pendientes' },
   { grupo: 'Proyectos', path: '/projects',   iconName: 'folder',        label: 'Proyectos' },
   { grupo: 'Proyectos', path: '/flujo',      iconName: 'alt_route',     label: 'Flujo de proyectos' },
   { grupo: 'Proyectos', path: '/calidad',          iconName: 'verified',  label: 'Calidad' },
@@ -197,6 +199,7 @@ addRoute('/projects/:id',    p  => renderProjectDetail(p));
 addRoute('/flujo',           () => renderFlujo());
 addRoute('/casos',           () => renderCasos());
 addRoute('/calendario',      () => renderCalendario());
+addRoute('/pendientes',      () => renderPendientes());
 addRoute('/auditoria',       () => renderAuditoria());
 addRoute('/documents',       () => renderDocuments());
 addRoute('/calidad',         () => renderCalidad());
