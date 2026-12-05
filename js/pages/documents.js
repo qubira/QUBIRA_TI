@@ -88,6 +88,7 @@ function docCard(d) {
       <div class="flex items-center gap-1 flex-wrap">
         <span class="badge bg-gray-100 text-gray-600">${CATEGORIES[d.category]||d.category}</span>
         ${d.project_name ? `<span class="badge bg-blue-50 text-blue-700 truncate max-w-[120px]">${esc(d.project_name)}</span>` : ''}
+        ${['ADG','GG'].includes(String(d.origen_area||'').toUpperCase()) ? `<span class="badge ${String(d.origen_area).toUpperCase()==='GG' ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700'}">Subido desde ${esc(String(d.origen_area).toUpperCase())}</span>` : ''}
       </div>
       ${d.tags ? `<div class="flex items-center gap-1">
         <span class="material-icons text-gray-400" style="font-size:12px">tag</span>

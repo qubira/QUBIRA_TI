@@ -7,7 +7,7 @@ import { render as renderProjects }    from './pages/projects.js';
 import { render as renderProjectDetail } from './pages/project-detail.js';
 import { render as renderFlujo } from './pages/flujo.js';
 import { render as renderCasos } from './pages/casos.js';
-import { render as renderDocuments }   from './pages/documents.js';
+import { render as renderDocuments }   from './pages/documents.js?v=20261205a';
 import { render as renderWhatsApp }    from './pages/whatsapp.js';
 import { render as renderEmails }      from './pages/emails.js';
 import { render as renderCalendario }  from './pages/calendario.js';
