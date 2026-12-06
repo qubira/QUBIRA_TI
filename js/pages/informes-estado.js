@@ -2302,7 +2302,11 @@ function imprimirInforme(inf, dat) {
   };
   window.addEventListener('afterprint', limpiar, { once: true });
   try {
-    window.print();
+    // Imprimir pide 2FA y pone marca de agua (doc-seguro.js); si se cancela, se deshace el estilo
+    if (!window.QubiraDoc) throw new Error('No se pudo cargar la verificación en dos pasos. Recarga la página.');
+    window.QubiraDoc.imprimir({ codigo: inf.codigo || '', titulo: inf.titulo || 'Informe de estado' }).then(ok => {
+      if (!ok) { window.removeEventListener('afterprint', limpiar); limpiar(); }
+    });
   } catch (error) {
     window.removeEventListener('afterprint', limpiar);
     limpiar();

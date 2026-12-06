@@ -3,8 +3,10 @@ import { toast, showModal, closeModal, pageHeader,
          fmtDate, fileIcon, fileSize, spinner, icon,
          previewFile }                                 from '../utils.js';
 
-const CATEGORIES = { general:'General', technical:'Técnico', legal:'Legal',
-                     financial:'Financiero', report:'Informe', manual:'Manual', other:'Otro' };
+// Categoría → tipo de la norma de codificación (el código lo asigna el servidor al subir)
+const CATEGORIES = { report:'Informe (INF)', technical:'Informe técnico (INF)', financial:'Informe financiero (INF)',
+                     legal:'Informe legal (INF)', manual:'Manual (INF)', general:'General (INF)', other:'Otro (INF)',
+                     acta:'Acta (ACT)', memorando:'Memorando (MEM)', solicitud:'Solicitud (SOL)', plan:'Plan (PLN)', formato:'Formato (FMT)' };
 
 let _docs = [], _projects = [];
 let _filter = { project_id: '', category: '', search: '' };
@@ -68,7 +70,9 @@ function renderPage() {
   document.querySelectorAll('.preview-doc-btn').forEach(btn => btn.addEventListener('click', async () => {
     try {
       const { url } = await api.get(`/documents/${btn.dataset.id}/file`);
-      previewFile(url, btn.dataset.name);
+      const d = _docs.find(x => String(x.id) === btn.dataset.id) || { id: btn.dataset.id };
+      const { metaDocumentoProyecto } = await import('../visor-oficial.js?v=20261205b');
+      previewFile(url, btn.dataset.name, metaDocumentoProyecto(d, d.project_name || ''));
     } catch (err) { toast(err.message || 'Error al abrir el archivo', 'error'); }
   }));
 }
@@ -86,6 +90,7 @@ function docCard(d) {
     </div>
     <div class="space-y-1">
       <div class="flex items-center gap-1 flex-wrap">
+        ${d.codigo ? `<span class="badge bg-teal-50 text-teal-800 font-mono font-semibold">${esc(d.codigo)}</span>` : ''}
         <span class="badge bg-gray-100 text-gray-600">${CATEGORIES[d.category]||d.category}</span>
         ${d.project_name ? `<span class="badge bg-blue-50 text-blue-700 truncate max-w-[120px]">${esc(d.project_name)}</span>` : ''}
         ${['ADG','GG'].includes(String(d.origen_area||'').toUpperCase()) ? `<span class="badge ${String(d.origen_area).toUpperCase()==='GG' ? 'bg-amber-50 text-amber-700' : 'bg-purple-50 text-purple-700'}">Subido desde ${esc(String(d.origen_area).toUpperCase())}</span>` : ''}

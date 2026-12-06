@@ -2120,7 +2120,7 @@ async function verActa(id) {
     document.getElementById('btn-editar-doc')?.addEventListener('click', () => editarActa(acta.id));
     document.getElementById('btn-descargar-word')?.addEventListener('click', () => descargarWord(acta));
     document.getElementById('btn-descargar-txt')?.addEventListener('click', () => descargarTxt(acta));
-    document.getElementById('btn-imprimir-pdf')?.addEventListener('click', () => window.print());
+    document.getElementById('btn-imprimir-pdf')?.addEventListener('click', () => imprimirSeguro(acta.codigo, (TIPOS_CONFIG[acta.tipo] || {}).titulo));
 
     document.getElementById('cambiar-estado-select')?.addEventListener('change', async e => {
       const nuevo = e.target.value;
@@ -3706,16 +3706,11 @@ function descargarWord(acta) {
     </html>
   `;
 
-  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${acta.codigo} - ${cfg.titulo} - QUBIRA.doc`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast(`Documento Word descargado: ${acta.codigo}.doc`);
+  // Copia controlada: 2FA + marca de agua + auditoría (doc-seguro.js)
+  if (!window.QubiraDoc) { toast('No se pudo cargar la verificación en dos pasos. Recarga la página.', 'error'); return; }
+  const metaDoc = { codigo: acta.codigo, titulo: cfg.titulo };
+  QubiraDoc.descargar(metaDoc, traza => new Blob(['\ufeff', QubiraDoc.htmlWord(docHtml, metaDoc, traza)], { type: 'application/msword;charset=utf-8' }), `${acta.codigo} - ${cfg.titulo} - QUBIRA.doc`)
+    .then(ok => { if (ok) toast(`Documento Word descargado: ${acta.codigo}.doc`); });
 }
 
 // ─── DESCARGAR BLOC DE NOTAS (.txt) ───────────────────────────────────────────
@@ -3845,16 +3840,11 @@ function generarTextoActa(acta) {
 
 function descargarTxt(acta) {
   const cfg = TIPOS_CONFIG[acta.tipo] || TIPOS_CONFIG.seguridad;
-  const blob = new Blob(['\ufeff', generarTextoActa(acta)], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${acta.codigo} - ${cfg.titulo} - QUBIRA.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast(`Bloc de notas descargado: ${acta.codigo}.txt`);
+  // Copia controlada: 2FA + marca de agua + auditoría (doc-seguro.js)
+  if (!window.QubiraDoc) { toast('No se pudo cargar la verificación en dos pasos. Recarga la página.', 'error'); return; }
+  const metaDoc = { codigo: acta.codigo, titulo: cfg.titulo };
+  QubiraDoc.descargar(metaDoc, traza => new Blob(['\ufeff', QubiraDoc.texto(generarTextoActa(acta), metaDoc, traza)], { type: 'text/plain;charset=utf-8' }), `${acta.codigo} - ${cfg.titulo} - QUBIRA.txt`)
+    .then(ok => { if (ok) toast(`Bloc de notas descargado: ${acta.codigo}.txt`); });
 }
 
 async function descargarTxtPorId(id) {
@@ -3876,7 +3866,14 @@ async function descargarWordPorId(id) {
 
 async function imprimirPorId(id) {
   await verActa(id);
-  setTimeout(() => window.print(), 300);
+  const acta = await api.get(`/calidad/actas/${id}`).catch(() => ({}));
+  setTimeout(() => imprimirSeguro(acta.codigo, (TIPOS_CONFIG[acta.tipo] || {}).titulo), 300);
+}
+
+/* Imprimir pide 2FA y pone marca de agua (doc-seguro.js) */
+function imprimirSeguro(codigo, titulo) {
+  if (!window.QubiraDoc) { toast('No se pudo cargar la verificación en dos pasos. Recarga la página.', 'error'); return; }
+  QubiraDoc.imprimir({ codigo, titulo });
 }
 
 // ─── SUB-ACTA DE RESOLUCIÓN Y SOLUCIONARIO TÉCNICO ──────────────────────────
@@ -4189,30 +4186,20 @@ function descargarWordSubActa(acta) {
     </html>
   `;
 
-  const blob = new Blob(['\ufeff', docHtml], { type: 'application/msword;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${sub.codigo} - RESOLUCION DE SOLUCIONADO - QUBIRA.doc`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast(`Sub-Acta Word descargada: ${sub.codigo}.doc`);
+  // Copia controlada: 2FA + marca de agua + auditoría (doc-seguro.js)
+  if (!window.QubiraDoc) { toast('No se pudo cargar la verificación en dos pasos. Recarga la página.', 'error'); return; }
+  const metaDoc = { codigo: sub.codigo, titulo: 'Resolución de solucionado' };
+  QubiraDoc.descargar(metaDoc, traza => new Blob(['\ufeff', QubiraDoc.htmlWord(docHtml, metaDoc, traza)], { type: 'application/msword;charset=utf-8' }), `${sub.codigo} - RESOLUCION DE SOLUCIONADO - QUBIRA.doc`)
+    .then(ok => { if (ok) toast(`Sub-Acta Word descargada: ${sub.codigo}.doc`); });
 }
 
 function descargarTxtSubActa(acta) {
   const sub = obtenerSubActa(acta);
-  const blob = new Blob(['\ufeff', generarTextoSubActa(acta)], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${sub.codigo} - RESOLUCION DE SOLUCIONADO - QUBIRA.txt`;
-  document.body.appendChild(a);
-  a.click();
-  document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-  toast(`Sub-Acta Bloc de notas descargada: ${sub.codigo}.txt`);
+  // Copia controlada: 2FA + marca de agua + auditoría (doc-seguro.js)
+  if (!window.QubiraDoc) { toast('No se pudo cargar la verificación en dos pasos. Recarga la página.', 'error'); return; }
+  const metaDoc = { codigo: sub.codigo, titulo: 'Resolución de solucionado' };
+  QubiraDoc.descargar(metaDoc, traza => new Blob(['\ufeff', QubiraDoc.texto(generarTextoSubActa(acta), metaDoc, traza)], { type: 'text/plain;charset=utf-8' }), `${sub.codigo} - RESOLUCION DE SOLUCIONADO - QUBIRA.txt`)
+    .then(ok => { if (ok) toast(`Sub-Acta Bloc de notas descargada: ${sub.codigo}.txt`); });
 }
 
 async function descargarWordSubActaPorId(id) {
@@ -4235,7 +4222,8 @@ async function descargarTxtSubActaPorId(id) {
 
 async function imprimirSubActaPorId(id) {
   await verSubActa(id);
-  setTimeout(() => window.print(), 300);
+  const acta = await api.get(`/calidad/actas/${id}`).catch(() => null);
+  setTimeout(() => imprimirSeguro(acta ? obtenerSubActa(acta).codigo : '', 'Resolución de solucionado'), 300);
 }
 
 // ─── VER SUB-ACTA (Vista Hoja A4 Fiel - RESOLUCIÓN Y SOLUCIONARIO) ───────────
@@ -4325,7 +4313,7 @@ async function verSubActa(id) {
     document.getElementById('btn-editar-subacta-view')?.addEventListener('click', () => editarSubActa(acta.id));
     document.getElementById('btn-descargar-word-sub')?.addEventListener('click', () => descargarWordSubActa(acta));
     document.getElementById('btn-descargar-txt-sub')?.addEventListener('click', () => descargarTxtSubActa(acta));
-    document.getElementById('btn-imprimir-pdf-sub')?.addEventListener('click', () => window.print());
+    document.getElementById('btn-imprimir-pdf-sub')?.addEventListener('click', () => imprimirSeguro(sub.codigo, 'Resolución de solucionado'));
     document.getElementById('btn-eliminar-subacta-view')?.addEventListener('click', () => eliminarSubActa(acta.id, sub.codigo));
 
   } catch (e) {

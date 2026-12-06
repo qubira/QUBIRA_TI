@@ -1612,7 +1612,9 @@ function attachPreviewListeners(container) {
     btn.addEventListener('click', async () => {
       try {
         const { url } = await api.get(`/documents/${btn.dataset.id}/file`);
-        previewFile(url, btn.dataset.name);
+        const d = (_documents || []).find(x => String(x.id) === btn.dataset.id) || { id: btn.dataset.id };
+        const { metaDocumentoProyecto } = await import('../visor-oficial.js?v=20261205b');
+        previewFile(url, btn.dataset.name, metaDocumentoProyecto(d, _project?.name || ''));
       } catch (err) { toast(err.message || 'Error al abrir el archivo', 'error'); }
     });
   });

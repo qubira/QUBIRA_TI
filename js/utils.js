@@ -269,7 +269,15 @@ export function pedirMotivo(message, { title = 'Anular', confirmLabel = 'Anular'
 }
 
 // ─── Vista previa de archivos (sin descargar) ──────────────────────────────────
-export function previewFile(url, filename) {
+/* Visor oficial: membrete con código y, para descargar o imprimir, verificación
+   en dos pasos + copia controlada con marca de agua (ver js/visor-oficial.js). */
+export function previewFile(url, filename, meta = {}) {
+  import('./visor-oficial.js?v=20261205b')
+    .then(m => m.abrirVisorOficial(url, filename, meta))
+    .catch(() => previewFileSimple(url, filename));
+}
+
+function previewFileSimple(url, filename) {
   const safeName = (filename || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
   const ext = (filename || url || '').split('.').pop()?.toLowerCase().split('?')[0];
   const isImage = ['jpg','jpeg','png','gif','webp','svg'].includes(ext);
@@ -284,7 +292,6 @@ export function previewFile(url, filename) {
         <div class="flex items-center justify-between px-6 py-3 border-b border-gray-100 shrink-0">
           <h3 class="font-semibold text-gray-900 text-sm truncate">${safeName || 'Vista previa'}</h3>
           <div class="flex items-center gap-2 shrink-0">
-            <a href="${url}" target="_blank" class="btn-secondary text-xs py-1.5">${icon('download',14)} Descargar</a>
             <button id="modal-close-btn" class="p-1.5 rounded-lg hover:bg-gray-100 text-gray-400 text-xl leading-none">&times;</button>
           </div>
         </div>
@@ -299,7 +306,6 @@ export function previewFile(url, filename) {
                   : `<div class="text-center p-10">
                       <span class="material-icons text-gray-300" style="font-size:48px">insert_drive_file</span>
                       <p class="text-gray-500 mt-3 mb-4">Vista previa no disponible para este tipo de archivo.</p>
-                      <a href="${url}" target="_blank" class="btn-primary">Descargar archivo</a>
                     </div>`}
           </div>
         </div>

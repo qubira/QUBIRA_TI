@@ -4,10 +4,10 @@ import { icon }                        from './utils.js';
 import { render as renderLogin }       from './pages/login.js';
 import { render as renderDashboard }   from './pages/dashboard.js';
 import { render as renderProjects }    from './pages/projects.js';
-import { render as renderProjectDetail } from './pages/project-detail.js';
+import { render as renderProjectDetail } from './pages/project-detail.js?v=20261205b';
 import { render as renderFlujo } from './pages/flujo.js';
 import { render as renderCasos } from './pages/casos.js';
-import { render as renderDocuments }   from './pages/documents.js?v=20261205a';
+import { render as renderDocuments }   from './pages/documents.js?v=20261205b';
 import { render as renderWhatsApp }    from './pages/whatsapp.js';
 import { render as renderEmails }      from './pages/emails.js';
 import { render as renderCalendario }  from './pages/calendario.js';
@@ -15,8 +15,8 @@ import { render as renderPendientes }  from './pages/pendientes.js';
 import { render as renderAuditoria }   from './pages/auditoria.js';
 import { render as renderHerramientas } from './pages/herramientas.js';
 import { render as renderInfoTecnico }  from './pages/info-tecnico.js?v=35';
-import { render as renderCalidad }      from './pages/calidad.js';
-import { render as renderInformesEstado } from './pages/informes-estado.js';
+import { render as renderCalidad }      from './pages/calidad.js?v=20261205b';
+import { render as renderInformesEstado } from './pages/informes-estado.js?v=20261205b';
 
 // ─── Router ───────────────────────────────────────────────────────────────────
 const exactRoutes = {};
