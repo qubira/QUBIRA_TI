@@ -189,7 +189,10 @@ export function render() {
   load();
 }
 
-async function load() {
+async function load(opciones) {
+  const soloLista = opciones?.soloLista === true;
+  const lista = soloLista ? document.getElementById('cal-list') : null;
+  if (soloLista && (!lista || _mode !== 'mine')) return;
   try {
     let params;
     if (_mode === 'week' || _mode === 'weekArea') {
@@ -227,9 +230,16 @@ async function load() {
         meetings = meetings.filter(m => (m.meeting_type || '').toLowerCase() === _filters.type.toLowerCase());
       }
     }
+    if (soloLista && (!lista.isConnected || _mode !== 'mine')) return;
     _meetings = meetings;
+    if (soloLista) {
+      lista.innerHTML = listHtml();
+      wireList(lista);
+      return;
+    }
     renderPage();
   } catch (err) {
+    if (soloLista) return;
     const c = document.getElementById('cal-page');
     if (c) c.innerHTML = `<p class="text-center text-red-400 py-16">${esc(err.message || 'Error al cargar el calendario')}</p>`;
   }
@@ -755,10 +765,14 @@ function wirePage() {
     openFormModal();
   });
 
-  document.querySelectorAll('.cal-view-btn').forEach(btn => btn.addEventListener('click', () => viewMeeting(btn.dataset.id)));
-  document.querySelectorAll('.cal-edit-btn').forEach(btn => btn.addEventListener('click', () => editMeeting(btn.dataset.id)));
-  document.querySelectorAll('.cal-cancel-btn').forEach(btn => btn.addEventListener('click', () => cancelMeeting(btn.dataset.id)));
-  document.querySelectorAll('.cal-del-btn').forEach(btn => btn.addEventListener('click', () => deleteMeeting(btn.dataset.id)));
+  wireList(document);
+}
+
+function wireList(contenedor) {
+  contenedor.querySelectorAll('.cal-view-btn').forEach(btn => btn.addEventListener('click', () => viewMeeting(btn.dataset.id)));
+  contenedor.querySelectorAll('.cal-edit-btn').forEach(btn => btn.addEventListener('click', () => editMeeting(btn.dataset.id)));
+  contenedor.querySelectorAll('.cal-cancel-btn').forEach(btn => btn.addEventListener('click', () => cancelMeeting(btn.dataset.id)));
+  contenedor.querySelectorAll('.cal-del-btn').forEach(btn => btn.addEventListener('click', () => deleteMeeting(btn.dataset.id)));
 }
 
 /* Guarda lo que se va escribiendo en un estado aparte (_draft) — si la
