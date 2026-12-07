@@ -225,7 +225,8 @@ function isAuthorizedForThisPanel(central) {
   return (central.authorized_modules || []).includes('TI');
 }
 
-function logout() {
+async function logout() {
+  try { await api.post('/auth/logout'); } catch (_) { /* cerrar también la sesión local */ }
   localStorage.removeItem('token');
   localStorage.removeItem('user');
   setUser(null);
