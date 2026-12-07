@@ -239,6 +239,8 @@ function renderPage() {
   const c = document.getElementById('cal-page');
   if (!c) return;
 
+  const panel = _mode === 'mine' ? c.querySelector('.qc-agenda-pend') : null;
+  const previo = panel ? { panel, posicion: panel.scrollTop } : null;
   c.innerHTML = `
   ${pageHeader('Calendario — OTI', `${_meetings.length} reunión${_meetings.length !== 1 ? 'es' : ''}`,
     `<button id="cal-add-btn" class="btn-primary">${icon('add',20)} Agregar reunión</button>`)}
@@ -282,7 +284,8 @@ function renderPage() {
   wirePage();
   if (_mode === 'mine') {
     const agenda = document.getElementById('cal-list');
-    window.qbNotif?.calendario().then(cal => {
+    if (window.qbCalendario) window.qbCalendario.organizarAgenda(agenda, load, previo);
+    else window.qbNotif?.calendario().then(cal => {
       if (_mode === 'mine') cal.organizarAgenda(agenda, load);
     }).catch(() => {});
   }
