@@ -182,6 +182,7 @@ const WEEKDAY_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 const MONTH_LABELS = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 
 export function render() {
+  _mode = 'mine';
   const main = document.getElementById('main');
   cargarProyectos();
   main.innerHTML = `<div class="p-6 max-w-7xl mx-auto" id="cal-page">${spinner()}</div>`;
@@ -279,6 +280,12 @@ function renderPage() {
   </div>`;
 
   wirePage();
+  if (_mode === 'mine') {
+    const agenda = document.getElementById('cal-list');
+    window.qbNotif?.calendario().then(cal => {
+      if (_mode === 'mine') cal.organizarAgenda(agenda, load);
+    }).catch(() => {});
+  }
 }
 
 /* En la vista semana solo se muestran las reuniones propias (ver

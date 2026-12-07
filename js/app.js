@@ -10,7 +10,7 @@ import { render as renderCasos } from './pages/casos.js';
 import { render as renderDocuments }   from './pages/documents.js?v=20261205b';
 import { render as renderWhatsApp }    from './pages/whatsapp.js';
 import { render as renderEmails }      from './pages/emails.js';
-import { render as renderCalendario }  from './pages/calendario.js';
+import { render as renderCalendario }  from './pages/calendario.js?v=2';
 import { render as renderPendientes }  from './pages/pendientes.js';
 import { render as renderAuditoria }   from './pages/auditoria.js';
 import { render as renderHerramientas } from './pages/herramientas.js';
